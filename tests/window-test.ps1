@@ -4,13 +4,14 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
 $A = [System.Windows.Automation.AutomationElement]
 New-Item -ItemType Directory -Force $Out, "$FakeZet\LANGUAGE\Russian", "$FakeZet\DBase", "$FakeZet\Wrk" | Out-Null
+$FakeZet = (Resolve-Path $FakeZet).Path; $Out = (Resolve-Path $Out).Path; $App = (Resolve-Path $App).Path
 $ansi = [Text.Encoding]::GetEncoding(1251)
 [IO.File]::WriteAllText("$FakeZet\LANGUAGE\Russian\Interface.txt", "N1;Гороскоп`r`nN2;Интерпретация`r`n", $ansi)
 [IO.File]::WriteAllText("$FakeZet\DBase\Test.zbs", '', $ansi)
 [IO.File]::WriteAllText("$FakeZet\History.log", "one`r`n", $ansi)
 $settings = "$env:APPDATA\EpicMorg\ZET-MCP"
 New-Item -ItemType Directory -Force $settings | Out-Null
-@{ Folder = (Resolve-Path $FakeZet).Path; Port = 47810; StartServer = $true } | ConvertTo-Json | Set-Content "$settings\settings.json" -Encoding UTF8
+@{ Folder = $FakeZet; Port = 47810; StartServer = $true } | ConvertTo-Json | Set-Content "$settings\settings.json" -Encoding UTF8
 
 function Find($root, [string]$name, $scope = 'Descendants') {
     $condition = New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, $name)
@@ -36,9 +37,12 @@ function Report { ($script:win.FindAll('Descendants', (New-Object System.Windows
 $zet = Start-Process "$FakeZet\zet.exe" -PassThru
 $mcp = Start-Process $App -PassThru
 try {
-    for ($i = 0; $i -lt 120 -and -not $mcp.MainWindowHandle; $i++) { Start-Sleep -Milliseconds 250; $mcp.Refresh() }
-    if (-not $mcp.MainWindowHandle) { throw 'The window did not open.' }
-    $script:win = $A::FromHandle($mcp.MainWindowHandle)
+    $own = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $mcp.Id)
+    for ($i = 0; $i -lt 120 -and -not $script:win; $i++) {
+        Start-Sleep -Milliseconds 250
+        $script:win = $A::RootElement.FindAll('Children', $own) | Where-Object { $_.Current.Name -like 'ZET-MCP*' } | Select-Object -First 1
+    }
+    if (-not $script:win) { throw "The window did not open; exited: $($mcp.HasExited)" }
     Find $win 'Остановить сервер' | Out-Null
     Picture '1-start'
     Click 'Подключить'
