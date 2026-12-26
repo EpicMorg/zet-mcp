@@ -1,0 +1,46 @@
+name: build
+
+on:
+  push:
+    branches: [master, 'feature/**']
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet test --project tests/Zet9Mcp.Tests -c Release
+
+  window:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet publish src/Zet9Mcp.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist/win-x64
+      - run: dotnet build tests/FakeZet -c Release -o dist/fake-zet
+      - name: Window test with a stand-in ZET
+        shell: powershell
+        run: ./tests/window-test.ps1 -App dist/win-x64/zet9-mcp.exe -FakeZet dist/fake-zet -Out dist/window
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: window
+          path: dist/window
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zet9-mcp-win-x64
+          path: dist/win-x64/zet9-mcp.exe
+          retention-days: 14
