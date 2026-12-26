@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md)
 
-An unofficial [MCP](https://modelcontextprotocol.io) server for the astrology program ZET 9. It lets an AI assistant read and extend ZET databases, compute charts and read the texts of ZET's last calculations. It works with files only: ZET itself is not changed or controlled.
+An unofficial [MCP](https://modelcontextprotocol.io) server for the astrology program ZET 9. It lets an AI assistant read and extend ZET databases, compute charts and read the texts of ZET's last calculations. It works with files only: ZET itself is not changed or controlled yet.
 
 **Status:** early. Not yet checked against a running ZET 9; try it on a test database first.
 
@@ -18,9 +18,17 @@ An unofficial [MCP](https://modelcontextprotocol.io) server for the astrology pr
 
 ## Install
 
-Build it (see below) or take a ready `zet9-mcp.exe`. Claude Code on Windows; the second path is the folder with `zet.exe`:
+Build it (see below) or take a ready `zet9-mcp.exe`. Start it, connect the running ZET or choose its folder, press "Запустить сервер" and add the server to Claude Code:
+
+    claude mcp add --transport http zet9 http://127.0.0.1:47810/mcp
+
+It answers this computer only. Or without the window, started by the client itself; the second path is the folder with `zet.exe`:
 
     claude mcp add zet9 -- C:\Tools\zet9-mcp.exe "C:\path\to\ZET 9"
+
+## Check of ZET
+
+The tab "Проверка ZET" looks at what a running ZET shows to other programs: windows, fields, menu and changed files. It reads only. Letters and digits are masked in the report, so it can be sent to the developer; look through it first.
 
 ## Good to know
 
@@ -33,7 +41,7 @@ Build it (see below) or take a ready `zet9-mcp.exe`. Claude Code on Windows; the
 .NET 10 SDK:
 
     dotnet test --project tests/Zet9Mcp.Tests
-    dotnet publish src/Zet9Mcp -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist/win-x64
+    dotnet publish src/Zet9Mcp.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist/win-x64
 
 ## Licence
 
