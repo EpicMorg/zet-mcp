@@ -395,7 +395,7 @@ internal sealed class FormMain : Form
             _info.Rows.Add("Баз данных", Count(_settings.Folder));
         }
         if (_zet is not null)
-            _info.Rows.Add("ZET от администратора", _zet.IsElevated() switch { true => "да: запустите ZET-MCP тоже от администратора", false => "нет", null => "не удалось узнать" });
+            _info.Rows.Add("ZET от администратора", _zet.IsElevated() switch { true => Environment.IsPrivilegedProcess ? "да, ZET-MCP тоже" : "да: запустите ZET-MCP тоже от администратора", false => "нет", null => "не удалось узнать" });
         _info.Rows.Add("Сервер", running ? ZetServer.Url(_settings.Port) : "остановлен");
         _status.Text = $"{(running ? "Сервер работает" : "Сервер остановлен")}; {(_zet is null ? "ZET не подключена" : "ZET подключена")}";
         _tray.Text = running ? "ZET-MCP (работает)" : "ZET-MCP (остановлен)";
