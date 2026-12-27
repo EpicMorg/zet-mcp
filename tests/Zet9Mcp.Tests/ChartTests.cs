@@ -58,6 +58,19 @@ public sealed class ChartTests
         Assert.Throws<ArgumentException>(() => ChartCalculator.Calculate(ChartInput.From("1.01.2000", "1:00", "+0", "1N00", "1E00"), "x"));
     }
 
+    [Theory] // ways of writing found in the databases of ZET 5-9
+    [InlineData("1.01.2000", "+2 EET", 2000, 2)]
+    [InlineData("1.01.2000", "GMT", 2000, 0)]
+    [InlineData("1.01.2000", "9:00", 2000, 9)]
+    [InlineData("1.01.2000", "-4:30", 2000, -4.5)]
+    [InlineData("22.10.4004B", "+2:20", -4003, 2.333333)]
+    public void ReadsOldRecords(string date, string offset, int year, double hours)
+    {
+        var input = ChartInput.From(date, "18:00", offset, "31n47", "35e10");
+        Assert.Equal(year, input.Year);
+        Assert.Equal(hours, input.OffsetHours, 5);
+    }
+
     [Fact]
     public void FormatsPositions()
     {

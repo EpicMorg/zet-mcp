@@ -11,11 +11,24 @@ public sealed partial record ChartInput(int Year, int Month, int Day, double Loc
     public static ChartInput From(string date, string time, string offset, string latitude, string longitude)
     {
         // the checks of a new record also hold for a calculation; coordinates are read separately
-        var r = ZetRecord.Create("x", date, time, offset, "", 0, 0, "event", null);
+        // and ZET's own databases write some values in ways a new record may not: "+2 EET", "GMT", "9:00", "44B" for 44 BC
+        var beforeChrist = date.Trim().EndsWith('B');
+        var r = ZetRecord.Create("x", date.Trim().TrimEnd('B'), time, PlainOffset(offset), "", 0, 0, "event", null);
         var d = r.Date.Split('.').Select(int.Parse).ToArray();
+        if (beforeChrist)
+            d[2] = 1 - d[2]; // there is no year 0 in "BC"
         if (d is [>= 5 and <= 14, 10, 1582])
             throw new ArgumentException("The days from 5 to 14 October 1582 do not exist: the calendar changed.");
         return new(d[2], d[1], d[0], Hours(r.Time), Hours(r.Offset), Angle(latitude, 'N', 'S', 90), Angle(longitude, 'E', 'W', 180));
+    }
+
+    private static string PlainOffset(string offset)
+    {
+        var text = Zone().Replace(offset.Trim(), "").Trim();
+        if (text.Length == 0)
+            return offset.Trim() is "GMT" or "UT" or "UTC" ? "+0"
+                : throw new ArgumentException("The time offset is missing. ZET takes it from its own time zone tables; ask the user for the difference from GMT.");
+        return char.IsAsciiDigit(text[0]) ? "+" + text : text;
     }
 
     private static double Hours(string text)
@@ -37,6 +50,7 @@ public sealed partial record ChartInput(int Year, int Month, int Day, double Loc
     }
 
     [GeneratedRegex(@"[0-9]+(?:\.[0-9]+)?")] private static partial Regex Numbers();
+    [GeneratedRegex(@"[A-Z]{2,4}$")] private static partial Regex Zone();
 }
 
 public sealed record ChartPoint(string Name, string Position, double Longitude, double Latitude, double SpeedPerDay, bool Retrograde, int House);
