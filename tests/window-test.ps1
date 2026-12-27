@@ -2,6 +2,7 @@
 param([string]$App, [string]$FakeZet, [string]$Out)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+Add-Type -Namespace Test -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);'
 $A = [System.Windows.Automation.AutomationElement]
 New-Item -ItemType Directory -Force $Out, "$FakeZet\LANGUAGE\Russian", "$FakeZet\DBase", "$FakeZet\Wrk" | Out-Null
 $FakeZet = (Resolve-Path $FakeZet).Path; $Out = (Resolve-Path $Out).Path; $App = (Resolve-Path $App).Path
@@ -96,7 +97,8 @@ try {
         $question = Find $win 'Добавить запись?'
         if ((Get-Item $database).Length -ne 0) { throw 'The record was written before the answer.' }
         Picture "8-question-$button"
-        (Find $question $button).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        # buttons of a system message box have no InvokePattern here: BM_CLICK
+        if (-not [Test.Win]::PostMessage([IntPtr](Find $question $button).Current.NativeWindowHandle, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero)) { throw 'The answer was not sent.' }
         $result = "$($job | Wait-Job -Timeout 30 | Receive-Job)"
         "answer ${button}: $result"
         if (($button -eq 'No') -ne $result.Contains('refused')) { throw 'Wrong result of the question.' }
