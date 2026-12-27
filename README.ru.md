@@ -1,3 +1,5 @@
+<img src="media/zet-mcp.png" width="96" alt="">
+
 # zet9-mcp
 
 [English](README.md)
@@ -49,3 +51,5 @@
 ## Лицензия
 
 [AGPL-3.0-or-later](LICENSE). Остальные части: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Иконка: <a href="https://www.flaticon.com/free-icons/astro" title="astro icons">Astro icons created by Deaology - Flaticon</a>.

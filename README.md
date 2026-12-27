@@ -1,3 +1,5 @@
+<img src="media/zet-mcp.png" width="96" alt="">
+
 # zet9-mcp
 
 [Русский](README.ru.md)
@@ -49,3 +51,5 @@ The tab "Проверка ZET" looks at what a running ZET shows to other progra
 ## Licence
 
 [AGPL-3.0-or-later](LICENSE). Other parts: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Icon: <a href="https://www.flaticon.com/free-icons/astro" title="astro icons">Astro icons created by Deaology - Flaticon</a>.

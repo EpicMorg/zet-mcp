@@ -31,7 +31,7 @@ internal sealed class FormMain : Form
     private readonly TextBox _log = NewText();
 
     private readonly ToolStripStatusLabel _status = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
-    private readonly NotifyIcon _tray = new() { Icon = SystemIcons.Application, Visible = true };
+    private readonly NotifyIcon _tray = new() { Visible = true };
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 2000, Enabled = true };
 
     private Settings _settings = Settings.Load();
@@ -42,6 +42,9 @@ internal sealed class FormMain : Form
 
     public FormMain()
     {
+        using (var icon = typeof(FormMain).Assembly.GetManifestResourceStream("zet-mcp.ico")!)
+            Icon = new Icon(icon);
+        _tray.Icon = Icon;
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
         Font = new Font("Segoe UI", 9F);
@@ -54,7 +57,7 @@ internal sealed class FormMain : Form
 
         var file = new ToolStripMenuItem("Файл", null, new ToolStripMenuItem("Выход", null, async (_, _) => await ExitAsync()));
         var help = new ToolStripMenuItem("Справка", null, new ToolStripMenuItem("О программе", null, (_, _) => MessageBox.Show(this,
-            $"{Text}\n\nНеофициальный MCP-сервер для ZET 9.\nС автором ZET не связан.\n\nЛицензия AGPL-3.0, карты считает Swiss Ephemeris.\nhttps://github.com/EpicMorg/zet-mcp",
+            $"{Text}\n\nНеофициальный MCP-сервер для ZET 9.\nС автором ZET не связан.\n\nЛицензия AGPL-3.0, карты считает Swiss Ephemeris.\nИконка: Astro icons created by Deaology - Flaticon.\nhttps://github.com/EpicMorg/zet-mcp",
             "О программе", MessageBoxButtons.OK, MessageBoxIcon.Information)));
         var menu = new MenuStrip();
         menu.Items.AddRange([file, help]);
