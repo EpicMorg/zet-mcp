@@ -96,6 +96,38 @@ public sealed class ZetTests : IDisposable
     }
 
     [Fact]
+    public void ReadsTheHistoryWhileZetHoldsIt()
+    {
+        Assert.Empty(_zet.ReadHistory());
+        const string old = "#1/2/Натал/Транзит/;Иван Тестов;07.02.1990 ; 9:05:00;+3;55N45;37E36;Москва, Россия;;М;;; 1.02.2022 ;13:00:00;+3;55N45;37E36;Москва, Россия;;—;;2459612.0749190;;RUSSIAN";
+        const string recent = "#1/0/Натал/;Анна Пробная;1.03.1985;12:00;+3;59N55;30E15;Ленинград;Россия;Ж;;;;;;;;;;;;2461401.5000000;;ZET";
+        var path = Path.Combine(_dir, "History.log");
+        File.WriteAllBytes(path, _ansi.GetBytes($"{recent}\r\n{old}\r\nbroken\r\n"));
+        using var held = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+        var history = _zet.ReadHistory();
+        Assert.Equal([1, 2], history.Select(h => h.Line));
+        Assert.Equal(("Анна Пробная", "Ленинград, Россия", "Натал", "ZET"), (history[0].First.Name, history[0].First.Place, history[0].Types, history[0].Configuration));
+        Assert.Null(history[0].Second);
+        Assert.Equal(new DateTime(2026, 12, 27, 0, 0, 0), history[0].Saved);
+        Assert.Equal(("Натал, Транзит", "1.02.2022", "М"), (history[1].Types, history[1].Second!.Date, history[1].First.Sex));
+        var tools = new ZetTools(_zet);
+        Assert.Equal("Иван Тестов", Assert.Single(tools.History("иван")).First.Name);
+        Assert.Equal("1.02.2022 10:00:00", tools.ChartOfHistory(2, true).Chart.UniversalTime);
+        Assert.Throws<ModelContextProtocol.McpException>(() => tools.ChartOfHistory(1, true));
+        Assert.Throws<ModelContextProtocol.McpException>(() => tools.ChartOfHistory(3));
+    }
+
+    [Fact]
+    public void ReadsTheHistoryOfOlderVersions()
+    {
+        File.WriteAllBytes(Path.Combine(_dir, "CHist.ini"), _ansi.GetBytes("Натал;John Lennon; 9.10.1940;18:30:00;+01:00;53°25'N;  2°58'W;Liverpool;GB;M;;;;;;;;;;;;\r\n"));
+        var entry = Assert.Single(_zet.ReadHistory());
+        Assert.Equal(("John Lennon", "Liverpool, GB", "Натал"), (entry.First.Name, entry.First.Place, entry.Types));
+        Assert.Null(entry.Saved);
+        Assert.Null(entry.Second);
+    }
+
+    [Fact]
     public void ReadsResults()
     {
         File.WriteAllBytes(Path.Combine(_dir, "Wrk", "Interp.html"), _ansi.GetBytes("<html><head><title>t</title></head><body>Солнце<br>в&nbsp;доме <b>1</b><script>x</script></body></html>"));

@@ -13,6 +13,8 @@ An unofficial [MCP](https://modelcontextprotocol.io) server for the astrology pr
 | `zet_format_record` | makes a line to paste into a ZET database window; changes nothing |
 | `zet_add_record` | adds a record to the end of a database and keeps a copy of the file in `%LOCALAPPDATA%\zet9-mcp\backups` first |
 | `zet_chart_of_record` | chart of a record: planets, houses, aspects |
+| `zet_history` | charts saved in ZET's history; press Alt+S in ZET to add the one on the screen |
+| `zet_chart_of_history` | chart of a history entry |
 | `zet_calculate_chart` | the same for any date and place |
 | `zet_list_results`, `zet_read_result` | texts from ZET's `Wrk` and `Reports` folders |
 
@@ -34,6 +36,7 @@ The tab "Проверка ZET" looks at what a running ZET shows to other progra
 
 - **Privacy:** whatever the assistant reads, names and birth dates included, goes to the provider of the AI model.
 - Add records while ZET is closed: a running ZET may miss the change or write over it.
+- Databases and history are looked for in the ZET folder. If you moved them elsewhere, the server does not see them yet.
 - Charts are tropical and geocentric, computed with the Swiss Ephemeris. ZET's settings (orbs, node, house system, sidereal zodiac) are not read, so results can differ from ZET.
 
 ## Build

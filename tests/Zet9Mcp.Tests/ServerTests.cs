@@ -42,7 +42,7 @@ public sealed class ServerTests : IDisposable
 
         await using var client = await ModelContextProtocol.Client.McpClient.CreateAsync(
             new ModelContextProtocol.Client.HttpClientTransport(new() { Endpoint = new Uri(url) }), cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Equal(8, (await client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken)).Count);
+        Assert.Equal(10, (await client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken)).Count);
         var result = await client.CallToolAsync("zet_list_databases", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Contains("Test", System.Text.Json.JsonSerializer.Serialize(result));
         Assert.Equal(["zet_list_databases"], calls);

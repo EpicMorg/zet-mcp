@@ -39,8 +39,15 @@ jobs:
           name: window
           path: dist/window
           retention-days: 14
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist/package/licenses | Out-Null
+          Copy-Item dist/win-x64/zet9-mcp.exe, README.md, README.ru.md, LICENSE, THIRD-PARTY-NOTICES.md dist/package
+          Copy-Item src/Zet9Mcp/Ephemeris/LICENSE dist/package/licenses/SwissEphemeris.txt
+          Copy-Item src/Zet9Mcp/Ephemeris/LICENSE-SwissEphNet dist/package/licenses/SwissEphNet.txt
       - uses: actions/upload-artifact@v7
         with:
           name: zet9-mcp-win-x64
-          path: dist/win-x64/zet9-mcp.exe
+          path: dist/package
           retention-days: 14

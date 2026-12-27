@@ -46,6 +46,7 @@ public sealed class ZetTools(ZetFolder zet)
     });
 
     public sealed record RecordChart(string Name, string Date, string Time, string Offset, string Place, Chart Chart);
+    public sealed record HistoryRow(int Line, string Saved, string Types, string Configuration, ZetRecord First, ZetRecord? Second);
     private const string ChartAbout = " Tropical zodiac, geocentric, computed by this server with the Swiss Ephemeris: ZET's own settings (orbs, node, house system, sidereal zodiac) are not read, so its aspect list can differ. Houses, Ascendant and Moon depend on an exact birth time.";
     private const string Houses = "placidus, koch, regiomontanus, campanus, porphyry, equal or whole.";
 
@@ -54,9 +55,27 @@ public sealed class ZetTools(ZetFolder zet)
         [Description(Houses)] string houseSystem = "placidus") => Run(() =>
     {
         var r = zet.Read(database).Records.FirstOrDefault(r => r.Line == line).Record ?? throw new ArgumentException($"Line {line} of '{database}' is not a record.");
-        return new RecordChart(r.Name, r.Date, r.Time, r.Offset, r.Place,
-            ChartCalculator.Calculate(ChartInput.From(r.Date, r.Time, r.Offset, r.Latitude, r.Longitude), houseSystem));
+        return Of(r, houseSystem);
     });
+
+    [McpServerTool(Name = "zet_history", ReadOnly = true), Description("Charts saved in ZET's history, newest first. This is how to see the chart open in ZET: ask the user to press Alt+S there (the chart must have a name), then read the newest entry and check that its saving time is recent; an old one means ZET has not written the chart to the file. Personal data: show only what the user asks for.")]
+    public IReadOnlyList<HistoryRow> History([Description("Only charts whose name or place contains this text.")] string? search = null,
+        [Description("Most charts to return, 1-100.")] int limit = 10) => Run(() => (IReadOnlyList<HistoryRow>)[.. zet.ReadHistory()
+            .Where(h => string.IsNullOrWhiteSpace(search) || new[] { h.First.Name, h.First.Place, h.Second?.Name ?? "", h.Second?.Place ?? "" }
+                .Any(t => t.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)))
+            .Take(Math.Clamp(limit, 1, 100))
+            .Select(h => new HistoryRow(h.Line, h.Saved?.ToString("yyyy-MM-dd HH:mm:ss") ?? "", h.Types, h.Configuration, h.First, h.Second))]);
+
+    [McpServerTool(Name = "zet_chart_of_history", ReadOnly = true), Description("Chart of a history entry: planets, houses, aspects." + ChartAbout)]
+    public RecordChart ChartOfHistory([Description("Line number from zet_history.")] int line,
+        [Description("True for the second data set of a double chart, for example the transit.")] bool second = false, [Description(Houses)] string houseSystem = "placidus") => Run(() =>
+    {
+        var entry = zet.ReadHistory().FirstOrDefault(h => h.Line == line) ?? throw new ArgumentException($"There is no chart in line {line} of the history.");
+        return Of(second ? entry.Second ?? throw new ArgumentException("This history entry has no second data set.") : entry.First, houseSystem);
+    });
+
+    private static RecordChart Of(ZetRecord r, string houseSystem) => new(r.Name, r.Date, r.Time, r.Offset, r.Place,
+        ChartCalculator.Calculate(ChartInput.From(r.Date, r.Time, r.Offset, r.Latitude, r.Longitude), houseSystem));
 
     [McpServerTool(Name = "zet_calculate_chart", ReadOnly = true), Description("Chart for a given moment and place, also for transits: planets, houses, aspects. ZET need not run. Never guess an unknown birth time, time offset or coordinates: ask the user." + ChartAbout)]
     public Chart CalculateChart([Description("day.month.year")] string date, [Description("Local time, hours:minutes[:seconds].")] string time,

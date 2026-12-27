@@ -40,7 +40,7 @@ public sealed partial class ZetFolder
         var records = new List<(int, ZetRecord)>();
         var unreadable = new List<int>();
         var number = 0;
-        foreach (var line in _ansi.GetString(File.ReadAllBytes(DatabasePath(database))).Split('\n'))
+        foreach (var line in ReadText(DatabasePath(database)).Split('\n'))
         {
             number++;
             if (string.IsNullOrWhiteSpace(line))
@@ -51,6 +51,24 @@ public sealed partial class ZetFolder
                 unreadable.Add(number);
         }
         return (records, unreadable);
+    }
+
+    /// <summary>Charts saved in ZET's history, newest first; an empty list if there is no history.</summary>
+    public IReadOnlyList<HistoryEntry> ReadHistory()
+    {
+        // ZET 9 has History.log; CHist.ini is the file of older versions
+        var file = new[] { "History.log", "CHist.ini" }.Select(n => Path.Combine(Root, n)).FirstOrDefault(File.Exists);
+        return file is null ? [] : [.. ReadText(file).Split('\n').Select((l, i) => HistoryEntry.Parse(i + 1, l)).OfType<HistoryEntry>()
+            .OrderByDescending(e => e.Saved).ThenByDescending(e => e.Line)];
+    }
+
+    /// <summary>Reads a file that ZET may have open.</summary>
+    private string ReadText(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        return _ansi.GetString(memory.GetBuffer(), 0, (int)memory.Length);
     }
 
     /// <summary>Adds a record as the last line. The rest of the file stays byte for byte; a copy is kept first. Returns the copy's path.</summary>
@@ -92,7 +110,7 @@ public sealed partial class ZetFolder
     {
         var found = ListResults().FirstOrDefault(f => f.Name.Equals(name.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase)).Name
             ?? throw new ArgumentException($"There is no result '{name}'.");
-        var text = _ansi.GetString(File.ReadAllBytes(Path.Combine(Root, found)));
+        var text = ReadText(Path.Combine(Root, found));
         return found.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ? text : PlainText(text);
     }
 
