@@ -13,7 +13,7 @@ internal sealed class ZetCheck(ZetProcess zet, string root)
     public string Start()
     {
         var version = FileVersionInfo.GetVersionInfo(Path.Combine(root, "zet.exe")).FileVersion;
-        Line($"ZET-MCP check {Application.ProductVersion.Split('+')[0]}, {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        Line($"AstroZET MCP check {Application.ProductVersion.Split('+')[0]}, {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         Line($"Windows {Environment.OSVersion.Version}, ZET {version}");
         Line($"ZET as administrator: {Say(zet.IsElevated())}, this program: {Say(Environment.IsPrivilegedProcess)}");
         Line($"Folder of the process is the chosen one: {string.Equals(Path.GetDirectoryName(zet.Path), Path.GetFullPath(root).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)}");

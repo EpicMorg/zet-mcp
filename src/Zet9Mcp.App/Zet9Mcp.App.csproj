@@ -7,9 +7,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <AssemblyName>zet9-mcp</AssemblyName>
+    <AssemblyName>astrozet-mcp</AssemblyName>
     <RootNamespace>Zet9Mcp.App</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Authors>EpicMorg</Authors>
     <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
     <ApplicationIcon>../../media/zet-mcp.ico</ApplicationIcon>

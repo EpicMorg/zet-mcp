@@ -9,7 +9,7 @@ $ansi = [Text.Encoding]::GetEncoding(1251)
 [IO.File]::WriteAllText("$FakeZet\LANGUAGE\Russian\Interface.txt", "N1;Гороскоп`r`nN2;Интерпретация`r`n", $ansi)
 [IO.File]::WriteAllText("$FakeZet\DBase\Test.zbs", '', $ansi)
 [IO.File]::WriteAllText("$FakeZet\History.log", "one`r`n", $ansi)
-$settings = "$env:APPDATA\EpicMorg\ZET-MCP"
+$settings = "$env:APPDATA\EpicMorg\AstroZET-MCP"
 New-Item -ItemType Directory -Force $settings | Out-Null
 @{ Folder = $FakeZet; Port = 47810; StartServer = $true } | ConvertTo-Json | Set-Content "$settings\settings.json" -Encoding UTF8
 
@@ -40,7 +40,7 @@ try {
     $own = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $mcp.Id)
     for ($i = 0; $i -lt 120 -and -not $script:win; $i++) {
         Start-Sleep -Milliseconds 250
-        $script:win = $A::RootElement.FindAll('Children', $own) | Where-Object { $_.Current.Name -like 'ZET-MCP*' } | Select-Object -First 1
+        $script:win = $A::RootElement.FindAll('Children', $own) | Where-Object { $_.Current.Name -like 'AstroZET MCP*' } | Select-Object -First 1
     }
     if (-not $script:win) { throw "The window did not open; exited: $($mcp.HasExited)" }
     Find $win 'Остановить сервер' | Out-Null

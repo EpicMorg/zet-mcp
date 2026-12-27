@@ -32,7 +32,7 @@ jobs:
       - run: dotnet build tests/FakeZet -c Release -o dist/fake-zet
       - name: Window test with a stand-in ZET
         shell: powershell
-        run: ./tests/window-test.ps1 -App dist/win-x64/zet9-mcp.exe -FakeZet dist/fake-zet -Out dist/window
+        run: ./tests/window-test.ps1 -App dist/win-x64/astrozet-mcp.exe -FakeZet dist/fake-zet -Out dist/window
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -43,11 +43,11 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory dist/package/licenses | Out-Null
-          Copy-Item dist/win-x64/zet9-mcp.exe, README.md, README.ru.md, LICENSE, THIRD-PARTY-NOTICES.md dist/package
+          Copy-Item dist/win-x64/astrozet-mcp.exe, README.md, README.ru.md, LICENSE, THIRD-PARTY-NOTICES.md dist/package
           Copy-Item src/Zet9Mcp/Ephemeris/LICENSE dist/package/licenses/SwissEphemeris.txt
           Copy-Item src/Zet9Mcp/Ephemeris/LICENSE-SwissEphNet dist/package/licenses/SwissEphNet.txt
       - uses: actions/upload-artifact@v7
         with:
-          name: zet9-mcp-win-x64
+          name: astrozet-mcp-win-x64
           path: dist/package
           retention-days: 14

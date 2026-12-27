@@ -2,10 +2,10 @@ using System.Text.Json;
 
 namespace Zet9Mcp.App;
 
-/// <summary>%APPDATA%\EpicMorg\ZET-MCP\settings.json</summary>
+/// <summary>%APPDATA%\EpicMorg\AstroZET-MCP\settings.json</summary>
 internal sealed record Settings
 {
-    private static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "EpicMorg", "ZET-MCP", "settings.json");
+    private static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "EpicMorg", "AstroZET-MCP", "settings.json");
 
     public string Folder { get; init; } = "";
     public int Port { get; init; } = 47810;

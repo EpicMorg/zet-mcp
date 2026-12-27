@@ -48,7 +48,7 @@ internal sealed class FormMain : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
         Font = new Font("Segoe UI", 9F);
-        Text = $"ZET-MCP {Application.ProductVersion.Split('+')[0]}";
+        Text = $"AstroZET MCP {Application.ProductVersion.Split('+')[0]}";
         ClientSize = new Size(680, 480);
         MinimumSize = new Size(620, 440);
         StartPosition = FormStartPosition.CenterScreen;
@@ -57,7 +57,7 @@ internal sealed class FormMain : Form
 
         var file = new ToolStripMenuItem("Файл", null, new ToolStripMenuItem("Выход", null, async (_, _) => await ExitAsync()));
         var help = new ToolStripMenuItem("Справка", null, new ToolStripMenuItem("О программе", null, (_, _) => MessageBox.Show(this,
-            $"{Text}\n\nНеофициальный MCP-сервер для ZET 9.\nС автором ZET не связан.\n\nЛицензия AGPL-3.0, карты считает Swiss Ephemeris.\nИконка: Astro icons created by Deaology - Flaticon.\nhttps://github.com/EpicMorg/zet-mcp",
+            $"{Text}\n\nНеофициальный MCP-сервер для астропроцессора ZET.\nС автором ZET не связан.\n\nЛицензия AGPL-3.0, карты считает Swiss Ephemeris.\nИконка: Astro icons created by Deaology - Flaticon.\nhttps://github.com/EpicMorg/zet-mcp",
             "О программе", MessageBoxButtons.OK, MessageBoxIcon.Information)));
         var menu = new MenuStrip();
         menu.Items.AddRange([file, help]);
@@ -81,7 +81,7 @@ internal sealed class FormMain : Form
         _browse.Click += (_, _) => Browse();
         _copyCommand.Click += (_, _) =>
         {
-            Clipboard.SetText($"claude mcp add --transport http zet9 {ZetServer.Url(_settings.Port)}");
+            Clipboard.SetText($"claude mcp add --transport http zet {ZetServer.Url(_settings.Port)}");
             Log("команда для Claude Code скопирована: вставьте её в терминал");
         };
         _startStop.Click += async (_, _) => await ToggleServerAsync();
@@ -200,13 +200,13 @@ internal sealed class FormMain : Form
             FillProcesses();
             if (_processes.SelectedItem is not ZetProcess zet)
             {
-                MessageBox.Show(this, "Запущенная ZET не найдена. Откройте программу и попробуйте ещё раз.", "ZET-MCP", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Запущенная ZET не найдена. Откройте программу и попробуйте ещё раз.", "AstroZET MCP", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             var folder = Path.GetDirectoryName(zet.Path);
             if (_server is not null && !SameFolder(folder, _settings.Folder))
             {
-                MessageBox.Show(this, "Эта ZET запущена из другой папки. Сначала остановите сервер.", "ZET-MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Эта ZET запущена из другой папки. Сначала остановите сервер.", "AstroZET MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             _zet = zet;
@@ -237,7 +237,7 @@ internal sealed class FormMain : Form
             return;
         if (!ZetServer.IsZetFolder(dialog.SelectedPath))
         {
-            MessageBox.Show(this, "В этой папке нет zet.exe.", "ZET-MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, "В этой папке нет zet.exe.", "AstroZET MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         Remember(_settings with { Folder = dialog.SelectedPath });
@@ -277,7 +277,7 @@ internal sealed class FormMain : Form
         catch (Exception e)
         {
             Log($"ошибка сервера: {e.Message}");
-            MessageBox.Show(this, $"{e.Message}\n\nЕсли порт занят, выберите другой в настройках.", "ZET-MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, $"{e.Message}\n\nЕсли порт занят, выберите другой в настройках.", "AstroZET MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
@@ -329,7 +329,7 @@ internal sealed class FormMain : Form
         {
             _check = null;
             Log($"ошибка проверки: {e.Message}");
-            MessageBox.Show(this, e.Message, "ZET-MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, e.Message, "AstroZET MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
@@ -350,7 +350,7 @@ internal sealed class FormMain : Form
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, e.Message, "ZET-MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, e.Message, "AstroZET MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -398,10 +398,10 @@ internal sealed class FormMain : Form
             _info.Rows.Add("Баз данных", Count(_settings.Folder));
         }
         if (_zet is not null)
-            _info.Rows.Add("ZET от администратора", _zet.IsElevated() switch { true => Environment.IsPrivilegedProcess ? "да, ZET-MCP тоже" : "да: запустите ZET-MCP тоже от администратора", false => "нет", null => "не удалось узнать" });
+            _info.Rows.Add("ZET от администратора", _zet.IsElevated() switch { true => Environment.IsPrivilegedProcess ? "да, AstroZET MCP тоже" : "да: запустите AstroZET MCP тоже от администратора", false => "нет", null => "не удалось узнать" });
         _info.Rows.Add("Сервер", running ? ZetServer.Url(_settings.Port) : "остановлен");
         _status.Text = $"{(running ? "Сервер работает" : "Сервер остановлен")}; {(_zet is null ? "ZET не подключена" : "ZET подключена")}";
-        _tray.Text = running ? "ZET-MCP (работает)" : "ZET-MCP (остановлен)";
+        _tray.Text = running ? "AstroZET MCP (работает)" : "AstroZET MCP (остановлен)";
     }
 
     private static string Count(string folder)
@@ -452,7 +452,7 @@ internal sealed class FormMain : Form
         }
         e.Cancel = true; // the server goes on: only hide
         Hide();
-        _tray.ShowBalloonTip(3000, "ZET-MCP", "Сервер продолжает работать. Выход - в меню этого значка.", ToolTipIcon.Info);
+        _tray.ShowBalloonTip(3000, "AstroZET MCP", "Сервер продолжает работать. Выход - в меню этого значка.", ToolTipIcon.Info);
     }
 
     private async Task ExitAsync()

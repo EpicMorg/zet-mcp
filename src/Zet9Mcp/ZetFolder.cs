@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace Zet9Mcp;
 
-/// <summary>The files of an installed ZET 9: databases in DBase, last results in Wrk and Reports.</summary>
+/// <summary>The files of an installed ZET (5-9): databases in DBase, last results in Wrk and Reports.</summary>
 public sealed partial class ZetFolder
 {
     private static readonly string[] ResultFolders = ["Wrk", "Reports"];
@@ -20,7 +20,7 @@ public sealed partial class ZetFolder
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         _ansi = Encoding.GetEncoding(1251, EncoderFallback.ExceptionFallback, DecoderFallback.ReplacementFallback);
         Root = Path.GetFullPath(root);
-        BackupFolder = backupFolder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "zet9-mcp", "backups");
+        BackupFolder = backupFolder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "astrozet-mcp", "backups");
     }
 
     private string Databases => Path.Combine(Root, "DBase");

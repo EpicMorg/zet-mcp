@@ -2,31 +2,43 @@
 
 [Русский](README.ru.md)
 
-An unofficial [MCP](https://modelcontextprotocol.io) server for the astrology program ZET 9. It lets an AI assistant read and extend ZET databases, compute charts and read the texts of ZET's last calculations. It works with files only: ZET itself is not changed or controlled yet.
+An unofficial [MCP](https://modelcontextprotocol.io) server for the astrology program ZET, versions 5 to 9. It lets an AI assistant read and extend ZET databases, compute charts and read the texts of ZET's last calculations. It works with files only: ZET itself is not changed or controlled yet.
 
-**Status:** early. Not yet checked against a running ZET 9; try it on a test database first.
+**Status:** early. Not yet checked against a running ZET of any version; try it on a test database first.
 
 | Tool | What it does |
 |---|---|
 | `zet_list_databases` | lists the databases |
 | `zet_read_database` | reads and searches records |
 | `zet_format_record` | makes a line to paste into a ZET database window; changes nothing |
-| `zet_add_record` | adds a record to the end of a database and keeps a copy of the file in `%LOCALAPPDATA%\zet9-mcp\backups` first |
+| `zet_add_record` | adds a record to the end of a database and keeps a copy of the file in `%LOCALAPPDATA%\astrozet-mcp\backups` first |
 | `zet_chart_of_record` | chart of a record: planets, houses, aspects |
 | `zet_history` | charts saved in ZET's history; press Alt+S in ZET to add the one on the screen |
 | `zet_chart_of_history` | chart of a history entry |
 | `zet_calculate_chart` | the same for any date and place |
 | `zet_list_results`, `zet_read_result` | texts from ZET's `Wrk` and `Reports` folders |
 
+## ZET versions
+
+| | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|
+| Reading databases | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Charts | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Reading history | ? | ✓ | ? | ? | ✓ |
+| Adding records | ? | ? | ? | ? | ? |
+| Texts from `Wrk`, `Reports` | ? | ? | ? | ? | ? |
+
+✓ checked on files of that version; ? should work, not checked yet. Reading was tried on 75,630 records from the databases of ZET 5-9. Charts do not depend on ZET at all.
+
 ## Install
 
-Build it (see below) or take a ready `zet9-mcp.exe`. Start it, connect the running ZET or choose its folder, press "Запустить сервер" and add the server to Claude Code:
+Build it (see below) or take a ready `astrozet-mcp.exe`. Start it, connect the running ZET or choose its folder, press "Запустить сервер" and add the server to Claude Code:
 
-    claude mcp add --transport http zet9 http://127.0.0.1:47810/mcp
+    claude mcp add --transport http zet http://127.0.0.1:47810/mcp
 
 It answers this computer only. Or without the window, started by the client itself; the second path is the folder with `zet.exe`:
 
-    claude mcp add zet9 -- C:\Tools\zet9-mcp.exe "C:\path\to\ZET 9"
+    claude mcp add zet -- C:\Tools\astrozet-mcp.exe "C:\path\to\ZET"
 
 ## Check of ZET
 

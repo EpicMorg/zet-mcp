@@ -13,10 +13,10 @@ public sealed class ZetTools(ZetFolder zet)
     public sealed record Result(string Name, string Changed, long Size);
     public sealed record ResultText(string Name, int TotalCharacters, int Offset, string Text, bool More);
 
-    [McpServerTool(Name = "zet_list_databases", ReadOnly = true), Description("Names of the ZET 9 databases (people and events).")]
+    [McpServerTool(Name = "zet_list_databases", ReadOnly = true), Description("Names of the ZET databases (people and events).")]
     public IReadOnlyList<string> ListDatabases() => Run(zet.ListDatabases);
 
-    [McpServerTool(Name = "zet_read_database", ReadOnly = true), Description("Records of a ZET 9 database: birth or event data. A record with sex '-' or '—' after a person can be an event in that person's life. Personal data: show only what the user asks for.")]
+    [McpServerTool(Name = "zet_read_database", ReadOnly = true), Description("Records of a ZET database: birth or event data. A record with sex '-' or '—' after a person can be an event in that person's life. Personal data: show only what the user asks for.")]
     public Page ReadDatabase([Description("Name from zet_list_databases.")] string database,
         [Description("Only records whose name, place or comment contains this text.")] string? search = null,
         [Description("Records to skip.")] int skip = 0, [Description("Most records to return, 1-200.")] int limit = 50) => Run(() =>
@@ -35,7 +35,7 @@ public sealed class ZetTools(ZetFolder zet)
         [Description("male, female or event")] string sex, string? comment = null) =>
         Run(() => ZetRecord.Create(name, date, time, offset, place, latitude, longitude, sex, comment).ToString());
 
-    [McpServerTool(Name = "zet_add_record", Destructive = false), Description("Adds a birth or event record to the end of a ZET 9 database; a copy of the file is kept first. Never guess an unknown birth time, time offset or coordinates: ask the user. Best while ZET is closed: a running ZET may not see the change or may write its own version over it.")]
+    [McpServerTool(Name = "zet_add_record", Destructive = false), Description("Adds a birth or event record to the end of a ZET database; a copy of the file is kept first. Never guess an unknown birth time, time offset or coordinates: ask the user. Best while ZET is closed: a running ZET may not see the change or may write its own version over it.")]
     public Added AddRecord([Description("Name from zet_list_databases.")] string database, string name, [Description("day.month.year")] string date,
         [Description("Local time, hours:minutes[:seconds].")] string time, [Description("Local time minus GMT on that date, summer time included: +3, -4:30.")] string offset,
         string place, [Description("Degrees, north positive.")] double latitude, [Description("Degrees, east positive.")] double longitude,
@@ -86,7 +86,7 @@ public sealed class ZetTools(ZetFolder zet)
         return ChartCalculator.Calculate(ChartInput.From(r.Date, r.Time, r.Offset, r.Latitude, r.Longitude), houseSystem);
     });
 
-    [McpServerTool(Name = "zet_list_results", ReadOnly = true), Description("Texts ZET 9 has written for its last calculations (interpretation, aspects, transits), newest first. They can belong to an older chart: compare the time of change.")]
+    [McpServerTool(Name = "zet_list_results", ReadOnly = true), Description("Texts ZET has written for its last calculations (interpretation, aspects, transits), newest first. They can belong to an older chart: compare the time of change.")]
     public IReadOnlyList<Result> ListResults() => Run(() => zet.ListResults().Select(r => new Result(r.Name, r.Changed.ToString("yyyy-MM-dd HH:mm:ss"), r.Size)).ToList());
 
     [McpServerTool(Name = "zet_read_result", ReadOnly = true), Description("Text of one result from zet_list_results; HTML comes as plain text.")]

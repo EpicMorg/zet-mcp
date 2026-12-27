@@ -8,4 +8,4 @@
 | .NET runtime, ASP.NET Core, Windows Forms | MIT | .NET |
 | Icon (`media/`): <a href="https://www.flaticon.com/free-icons/astro" title="astro icons">Astro icons created by Deaology - Flaticon</a> | Flaticon licence, attribution required; not under the AGPL | `media/` |
 
-ZET 9 is a program by Anatoly Zaytsev. This project is not connected with it or its author and contains none of its files.
+ZET is a program by Anatoly Zaytsev. This project is not connected with it or its author and contains none of its files.
