@@ -1,6 +1,4 @@
-<img src="media/zet-mcp.png" width="96" alt="">
-
-# zet9-mcp
+# <img src="media/zet-mcp.png" width="96" alt=""> AstroZET MCP Server
 
 [Русский](README.ru.md)
 
