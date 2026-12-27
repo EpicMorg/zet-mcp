@@ -87,7 +87,7 @@ try {
 
     # a change waits for the user's answer
     $database = "$FakeZet\DBase\Test.zbs"
-    foreach ($button in '7', '6') { # No, then Yes
+    foreach ($button in 'No', 'Yes') {
         $job = Start-Job -ArgumentList $url, $accept {
             param($url, $headers)
             $call = '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"zet_add_record","arguments":{"database":"Test","name":"Test Person","date":"1.02.1990","time":"10:00","offset":"+3","place":"Moscow","latitude":55.75,"longitude":37.6,"sex":"male"}}}'
@@ -96,11 +96,10 @@ try {
         $question = Find $win 'Добавить запись?'
         if ((Get-Item $database).Length -ne 0) { throw 'The record was written before the answer.' }
         Picture "8-question-$button"
-        $id = New-Object System.Windows.Automation.PropertyCondition($A::AutomationIdProperty, $button)
-        $question.FindFirst('Descendants', $id).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        (Find $question $button).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         $result = "$($job | Wait-Job -Timeout 30 | Receive-Job)"
         "answer ${button}: $result"
-        if (($button -eq '7') -ne $result.Contains('refused')) { throw 'Wrong result of the question.' }
+        if (($button -eq 'No') -ne $result.Contains('refused')) { throw 'Wrong result of the question.' }
     }
     if ((Get-Item $database).Length -eq 0) { throw 'The record was not written.' }
     Tab 'Журнал'; Picture '9-log'
