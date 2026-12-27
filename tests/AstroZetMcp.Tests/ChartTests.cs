@@ -1,6 +1,6 @@
-using Zet9Mcp;
+using AstroZetMcp;
 
-namespace Zet9Mcp.Tests;
+namespace AstroZetMcp.Tests;
 
 public sealed class ChartTests
 {

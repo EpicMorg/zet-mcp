@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Zet9Mcp;
+namespace AstroZetMcp;
 
 /// <summary>Helpers of the ZET check: its report must show how things look, never what they say.</summary>
 public static class CheckReport

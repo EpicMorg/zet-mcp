@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>astrozet-mcp</AssemblyName>
-    <RootNamespace>Zet9Mcp.App</RootNamespace>
+    <RootNamespace>AstroZetMcp.App</RootNamespace>
     <Version>0.4.1</Version>
     <Authors>EpicMorg</Authors>
     <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
@@ -17,6 +17,6 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../media/zet-mcp.ico" LogicalName="zet-mcp.ico" />
-    <ProjectReference Include="../Zet9Mcp/Zet9Mcp.csproj" />
+    <ProjectReference Include="../AstroZetMcp/AstroZetMcp.csproj" />
   </ItemGroup>
 </Project>

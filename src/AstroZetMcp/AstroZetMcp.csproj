@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>Zet9Mcp</RootNamespace>
+    <RootNamespace>AstroZetMcp</RootNamespace>
     <Version>0.4.1</Version>
     <Authors>EpicMorg</Authors>
     <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
@@ -11,7 +11,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <EmbeddedResource Include="Ephemeris/*.se1" LogicalName="%(Filename)%(Extension)" />
-    <InternalsVisibleTo Include="Zet9Mcp.Tests" />
+    <InternalsVisibleTo Include="AstroZetMcp.Tests" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     <PackageReference Include="SwissEphNet" Version="2.8.0.2" />
   </ItemGroup>

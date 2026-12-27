@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - run: dotnet test --project tests/Zet9Mcp.Tests -c Release
+      - run: dotnet test --project tests/AstroZetMcp.Tests -c Release
 
   window:
     runs-on: windows-latest
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - run: dotnet publish src/Zet9Mcp.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist/win-x64
+      - run: dotnet publish src/AstroZetMcp.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist/win-x64
       - run: dotnet build tests/FakeZet -c Release -o dist/fake-zet
       - name: Window test with a stand-in ZET
         shell: powershell
@@ -44,8 +44,8 @@ jobs:
         run: |
           New-Item -ItemType Directory dist/package/licenses | Out-Null
           Copy-Item dist/win-x64/astrozet-mcp.exe, README.md, README.ru.md, LICENSE, THIRD-PARTY-NOTICES.md dist/package
-          Copy-Item src/Zet9Mcp/Ephemeris/LICENSE dist/package/licenses/SwissEphemeris.txt
-          Copy-Item src/Zet9Mcp/Ephemeris/LICENSE-SwissEphNet dist/package/licenses/SwissEphNet.txt
+          Copy-Item src/AstroZetMcp/Ephemeris/LICENSE dist/package/licenses/SwissEphemeris.txt
+          Copy-Item src/AstroZetMcp/Ephemeris/LICENSE-SwissEphNet dist/package/licenses/SwissEphNet.txt
       - uses: actions/upload-artifact@v7
         with:
           name: astrozet-mcp-win-x64

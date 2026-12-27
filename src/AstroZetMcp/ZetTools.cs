@@ -2,7 +2,7 @@ using System.ComponentModel;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
-namespace Zet9Mcp;
+namespace AstroZetMcp;
 
 [McpServerToolType]
 public sealed class ZetTools(ZetFolder zet)

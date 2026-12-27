@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using SwissEphNet;
 
-namespace Zet9Mcp;
+namespace AstroZetMcp;
 
 /// <summary>Moment and place of a chart, read from the text fields of a ZET record.</summary>
 public sealed partial record ChartInput(int Year, int Month, int Day, double LocalHours, double OffsetHours, double Latitude, double Longitude)

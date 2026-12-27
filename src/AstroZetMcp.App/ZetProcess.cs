@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Zet9Mcp.App;
+namespace AstroZetMcp.App;
 
 /// <summary>A running ZET seen from outside: its path, windows, field texts and menu. Nothing here changes ZET.</summary>
 internal sealed record ZetProcess(int Id, DateTime? Started, string? Path)

@@ -2,7 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Zet9Mcp;
+namespace AstroZetMcp;
 
 /// <summary>The files of an installed ZET (5-9): databases in DBase, last results in Wrk and Reports.</summary>
 public sealed partial class ZetFolder
@@ -93,7 +93,7 @@ public sealed partial class ZetFolder
             var backup = Path.Combine(BackupFolder, $"{Path.GetFileNameWithoutExtension(path)}.{DateTime.Now:yyyyMMdd-HHmmss-fff}.zbs");
             File.WriteAllBytes(backup, old);
             byte[] gap = old.Length > 0 && old[^1] != '\n' ? "\r\n"u8.ToArray() : [];
-            var temporary = path + ".zet9mcp";
+            var temporary = path + ".astrozetmcp";
             File.WriteAllBytes(temporary, [.. old, .. gap, .. line]);
             File.Move(temporary, path, true);
             return backup;

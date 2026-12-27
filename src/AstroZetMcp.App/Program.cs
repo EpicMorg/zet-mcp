@@ -1,4 +1,4 @@
-namespace Zet9Mcp.App;
+namespace AstroZetMcp.App;
 
 internal static class Program
 {

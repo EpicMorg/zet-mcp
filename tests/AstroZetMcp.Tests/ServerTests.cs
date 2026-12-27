@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text;
-using Zet9Mcp;
+using AstroZetMcp;
 
-namespace Zet9Mcp.Tests;
+namespace AstroZetMcp.Tests;
 
 public sealed class ServerTests : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("zet9").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("astrozet").FullName;
 
     public void Dispose() => Directory.Delete(_dir, true);
 

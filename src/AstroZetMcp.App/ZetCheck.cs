@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace Zet9Mcp.App;
+namespace AstroZetMcp.App;
 
 /// <summary>The check of a live ZET, in two parts with the user's actions in between. Reads only; texts are masked at once.</summary>
 internal sealed class ZetCheck(ZetProcess zet, string root)

@@ -55,8 +55,8 @@
 
 Нужен .NET 10 SDK:
 
-    dotnet test --project tests/Zet9Mcp.Tests
-    dotnet publish src/Zet9Mcp.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist/win-x64
+    dotnet test --project tests/AstroZetMcp.Tests
+    dotnet publish src/AstroZetMcp.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist/win-x64
 
 ## Лицензия
 

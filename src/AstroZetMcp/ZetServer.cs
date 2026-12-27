@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Zet9Mcp;
+namespace AstroZetMcp;
 
 /// <summary>The MCP server: over HTTP for the window, over stdin/stdout when a client starts the program itself.</summary>
 public static class ZetServer

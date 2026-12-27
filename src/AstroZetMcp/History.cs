@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Zet9Mcp;
+namespace AstroZetMcp;
 
 /// <summary>A chart ZET has saved in its history: the first data set and, for double charts such as transits, the second one.</summary>
 /// <param name="Saved">When ZET saved it, by the clock it writes; null in the older CHist.ini.</param>

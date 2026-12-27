@@ -9,7 +9,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.1" />
     <PackageReference Include="xunit.v3" Version="4.0.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
-    <ProjectReference Include="../../src/Zet9Mcp/Zet9Mcp.csproj" />
+    <ProjectReference Include="../../src/AstroZetMcp/AstroZetMcp.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

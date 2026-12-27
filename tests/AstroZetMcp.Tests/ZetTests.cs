@@ -1,11 +1,11 @@
 using System.Text;
-using Zet9Mcp;
+using AstroZetMcp;
 
-namespace Zet9Mcp.Tests;
+namespace AstroZetMcp.Tests;
 
 public sealed class ZetTests : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("zet9").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("astrozet").FullName;
     private readonly ZetFolder _zet;
     private readonly Encoding _ansi;
 

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 
-namespace Zet9Mcp.App;
+namespace AstroZetMcp.App;
 
 /// <summary>Main window, laid out like Hammer-MCP: process and server, check of ZET, settings, log.</summary>
 internal sealed class FormMain : Form

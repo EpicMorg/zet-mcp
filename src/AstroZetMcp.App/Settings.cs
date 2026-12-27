@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Zet9Mcp.App;
+namespace AstroZetMcp.App;
 
 /// <summary>%APPDATA%\EpicMorg\AstroZET-MCP\settings.json</summary>
 internal sealed record Settings

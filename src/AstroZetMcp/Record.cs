@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace Zet9Mcp;
+namespace AstroZetMcp;
 
 /// <summary>One line of a .zbs database: name; date; time; offset; place; latitude; longitude; sex; comment;</summary>
 public sealed partial record ZetRecord(string Name, string Date, string Time, string Offset, string Place,
