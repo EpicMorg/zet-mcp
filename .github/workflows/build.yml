@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [master, 'feature/**']
+    tags: ['v*']
   pull_request:
     branches: [master]
 
@@ -51,3 +52,32 @@ jobs:
           name: astrozet-mcp-win-x64
           path: dist/package
           retention-days: 14
+
+  # every push prepares the release, only a tag v<version> publishes it
+  release:
+    if: github.event_name == 'push'
+    needs: [test, window]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: astrozet-mcp-win-x64
+          path: dist/package
+      - name: Archive and notes
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          ./.github/release.sh dist/package dist/release "$TAG"
+          ls -l dist/release; cat dist/release/notes.md
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          kind=(); case "$TAG" in v0.*|*-*) kind=(--prerelease) ;; esac
+          gh release create "$TAG" dist/release/*.zip --verify-tag "${kind[@]}" --title "AstroZET MCP ${TAG#v}" --notes-file dist/release/notes.md
