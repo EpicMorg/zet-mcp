@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Builder;
 namespace AstroZetMcp.App;
 
 /// <summary>Main window, laid out like Hammer-MCP: process and server, check of ZET, settings, log.</summary>
-internal sealed class FormMain : Form
+internal sealed partial class FormMain : Form
 {
     private readonly ComboBox _processes = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
     private readonly Label _processName = new() { AutoSize = true, Font = new Font("Segoe UI", 9.75F, FontStyle.Bold), Margin = new Padding(3, 3, 3, 6) };
@@ -16,7 +16,7 @@ internal sealed class FormMain : Form
     };
     private readonly TextBox _folder = new() { Dock = DockStyle.Fill, ReadOnly = true, PlaceholderText = "Подключите запущенную ZET или выберите папку, где лежит zet.exe" };
     private readonly Button _browse = NewButton("Обзор...");
-    private readonly Button _copyCommand = NewButton("Скопировать команду для Claude Code");
+    private readonly Button _copyCommand = NewButton("Настройки для ИИ-клиента ▾");
     private readonly Button _startStop = NewButton("Запустить сервер");
 
     private readonly Label _checkHelp = new() { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(3, 3, 3, 9) };
@@ -25,32 +25,34 @@ internal sealed class FormMain : Form
     private readonly Button _checkSave = NewButton("Сохранить отчёт...");
     private readonly TextBox _report = NewText();
 
-    private readonly NumericUpDown _port = new() { Minimum = 1024, Maximum = 65535, Width = 90 };
-    private readonly CheckBox _autoStart = new() { AutoSize = true, Text = "Запускать сервер вместе с программой" };
-    private readonly Button _apply = NewButton("Применить");
+    private readonly CheckBox _ask = new() { AutoSize = true, Text = "Спрашивать меня перед изменением баз" };
     private readonly TextBox _log = NewText();
 
     private readonly ToolStripStatusLabel _status = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
     private readonly NotifyIcon _tray = new() { Visible = true };
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 2000, Enabled = true };
+    private readonly LogFile _logFile = new();
+    private Icon _iconStopped = null!, _iconStarted = null!;
 
     private Settings _settings = Settings.Load();
     private ZetProcess? _zet;
     private ZetCheck? _check;
     private WebApplication? _server;
+    private ToolStripItem _trayServer = null!;
     private bool _busy, _exiting;
 
     public FormMain()
     {
         using (var icon = typeof(FormMain).Assembly.GetManifestResourceStream("zet-mcp.ico")!)
             Icon = new Icon(icon);
-        _tray.Icon = Icon;
+        _iconStopped = WithDot(Icon, Color.Firebrick);
+        _iconStarted = WithDot(Icon, Color.LimeGreen);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
         Font = new Font("Segoe UI", 9F);
         Text = $"AstroZET MCP {Application.ProductVersion.Split('+')[0]}";
-        ClientSize = new Size(680, 480);
-        MinimumSize = new Size(620, 440);
+        ClientSize = new Size(700, 520);
+        MinimumSize = new Size(680, 540);
         StartPosition = FormStartPosition.CenterScreen;
         _info.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Что", AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells });
         _info.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Значение", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
@@ -64,7 +66,7 @@ internal sealed class FormMain : Form
         var strip = new StatusStrip();
         strip.Items.Add(_status);
         var tabs = new TabControl { Dock = DockStyle.Fill };
-        tabs.TabPages.AddRange([MainPage(), CheckPage(), SettingsPage(), Page("Журнал", _log)]);
+        tabs.TabPages.AddRange([MainPage(), CheckPage(), SettingsPage(), OpenCodePage(), Page("Журнал", _log)]);
         Controls.Add(tabs); // the filling control first: docking goes from the last one
         Controls.Add(strip);
         Controls.Add(menu);
@@ -72,6 +74,9 @@ internal sealed class FormMain : Form
 
         var trayMenu = new ContextMenuStrip();
         trayMenu.Items.Add("Показать", null, (_, _) => ShowWindow());
+        _trayServer = trayMenu.Items.Add("Запустить сервер", null, async (_, _) => await ToggleServerAsync());
+        trayMenu.Items.Add(new ToolStripMenuItem("Настройки для ИИ-клиента", null, [.. ClientItems()]));
+        trayMenu.Items.Add(new ToolStripSeparator());
         trayMenu.Items.Add("Выход", null, async (_, _) => await ExitAsync());
         _tray.ContextMenuStrip = trayMenu;
         _tray.DoubleClick += (_, _) => ShowWindow();
@@ -79,18 +84,22 @@ internal sealed class FormMain : Form
         _attach.Click += (_, _) => ToggleAttach();
         _processes.DropDown += (_, _) => FillProcesses();
         _browse.Click += (_, _) => Browse();
-        _copyCommand.Click += (_, _) =>
-        {
-            Clipboard.SetText($"claude mcp add --transport http zet {ZetServer.Url(_settings.Port)}");
-            Log("команда для Claude Code скопирована: вставьте её в терминал");
-        };
+        var clients = new ContextMenuStrip();
+        clients.Items.AddRange([.. ClientItems()]);
+        _copyCommand.Click += (_, _) => clients.Show(_copyCommand, new Point(0, _copyCommand.Height));
+        AddGridCopyMenu();
         _startStop.Click += async (_, _) => await ToggleServerAsync();
         _checkStart.Click += async (_, _) => await RunCheckAsync(true);
         _checkFinish.Click += async (_, _) => await RunCheckAsync(false);
         _checkSave.Click += (_, _) => SaveReport();
-        _apply.Click += (_, _) => Remember(_settings with { Port = (int)_port.Value, StartServer = _autoStart.Checked });
-        _port.ValueChanged += (_, _) => UpdateUi();
-        _autoStart.CheckedChanged += (_, _) => UpdateUi();
+        _ask.Checked = _settings.AskBeforeEdits;
+        _ask.CheckedChanged += (_, _) =>
+        {
+            Remember(_settings with { AskBeforeEdits = _ask.Checked });
+            Log(_ask.Checked ? "перед изменением баз программа спросит вас" : "базы меняются без вопросов");
+        };
+        InitSettings();
+        InitOpenCode();
         _timer.Tick += (_, _) => Watch();
         FormClosing += OnClosing;
         Shown += async (_, _) =>
@@ -99,8 +108,6 @@ internal sealed class FormMain : Form
                 await ToggleServerAsync();
         };
 
-        _port.Value = _settings.Port;
-        _autoStart.Checked = _settings.StartServer;
         _checkHelp.Text = "Проверка смотрит, что ZET показывает другим программам. Она только читает: ничего не нажимает и не меняет. "
                           + "Буквы в отчёте заменены звёздочками, цифры - девятками.";
         FillProcesses();
@@ -161,14 +168,10 @@ internal sealed class FormMain : Form
         var name = Rows(-1, _processName, Line(0, _processes, _attach));
         name.AutoSize = true;
         var head = Line(1, _processImage, name);
-        return Page("Главная", Rows(1, Group("Папка ZET:", Line(0, _folder, _browse)), Group("Процесс:", Rows(1, head, _info), true), Line(1, _copyCommand, Gap(), _startStop)));
+        return Page("Главная", Rows(1, Group("Папка ZET:", Line(0, _folder, _browse)), Group("Процесс:", Rows(1, head, _info), true), _ask, Line(1, _copyCommand, Gap(), _startStop)));
     }
 
     private TabPage CheckPage() => Page("Проверка ZET", Rows(2, _checkHelp, Line(2, _checkStart, _checkFinish, Gap(), _checkSave), _report));
-
-    private TabPage SettingsPage() => Page("Настройки", Rows(2,
-        Group("Сервер:", Rows2(Line(2, new Label { Text = "Порт:", AutoSize = true }, _port, Gap()), _autoStart)),
-        new Label { AutoSize = true, Margin = new Padding(3, 9, 3, 9), Text = "Сервер доступен только с этого компьютера." }, new Panel(), Line(0, Gap(), _apply)));
 
     private static TableLayoutPanel Rows2(params Control[] rows)
     {
@@ -260,7 +263,9 @@ internal sealed class FormMain : Form
             }
             else
             {
-                var server = ZetServer.CreateHttp(new ZetFolder(_settings.Folder), _settings.Port, tool => BeginInvoke(() => Log($"вызов {tool}")));
+                var options = _settings.ToServerOptions();
+                var server = ZetServer.CreateHttp(new ZetFolder(_settings.Folder), options, tool => BeginInvoke(() => Log($"вызов {tool}")),
+                    address => BeginInvoke(() => Log($"отказ клиенту {address}: нет токена или он неверный")), new Approval(ApproveAsync));
                 try
                 {
                     await server.StartAsync();
@@ -271,7 +276,7 @@ internal sealed class FormMain : Form
                     throw;
                 }
                 _server = server;
-                Log($"сервер запущен: {ZetServer.Url(_settings.Port)}");
+                Log($"сервер запущен: {options.Url}{(options.Token.Length > 0 ? ", нужен токен" : ", без токена")}");
             }
         }
         catch (Exception e)
@@ -384,8 +389,7 @@ internal sealed class FormMain : Form
         _checkStart.Enabled = !_busy;
         _checkFinish.Enabled = !_busy && _check is not null;
         _checkSave.Enabled = !_busy && _report.TextLength > 0;
-        _port.Enabled = !running;
-        _apply.Enabled = (int)_port.Value != _settings.Port || _autoStart.Checked != _settings.StartServer;
+        UpdateApply();
 
         _processName.Text = _zet is null ? "<ZET не подключена>" : $"zet.exe ({_zet.Id})";
         var old = _processImage.Image;
@@ -399,8 +403,11 @@ internal sealed class FormMain : Form
         }
         if (_zet is not null)
             _info.Rows.Add("ZET от администратора", _zet.IsElevated() switch { true => Environment.IsPrivilegedProcess ? "да, AstroZET MCP тоже" : "да: запустите AstroZET MCP тоже от администратора", false => "нет", null => "не удалось узнать" });
-        _info.Rows.Add("Сервер", running ? ZetServer.Url(_settings.Port) : "остановлен");
+        _info.Rows.Add("Сервер", running ? _settings.ToServerOptions().Url : "остановлен");
         _status.Text = $"{(running ? "Сервер работает" : "Сервер остановлен")}; {(_zet is null ? "ZET не подключена" : "ZET подключена")}";
+        _trayServer.Text = _startStop.Text;
+        _trayServer.Enabled = _startStop.Enabled;
+        _tray.Icon = running ? _iconStarted : _iconStopped;
         _tray.Text = running ? "AstroZET MCP (работает)" : "AstroZET MCP (остановлен)";
     }
 
@@ -434,6 +441,22 @@ internal sealed class FormMain : Form
         if (_log.TextLength > 200_000)
             _log.Clear();
         _log.AppendText($"{DateTime.Now:HH:mm:ss} {text}{Environment.NewLine}");
+        _logFile.Write($"{DateTime.Now:HH:mm:ss} {text}");
+    }
+
+    /// <summary>The program icon with a coloured dot: green while the server runs.</summary>
+    private static Icon WithDot(Icon icon, Color color)
+    {
+        using var small = new Icon(icon, 32, 32);
+        using var bitmap = small.ToBitmap();
+        using (var g = Graphics.FromImage(bitmap))
+        using (var brush = new SolidBrush(color))
+        {
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.FillEllipse(Brushes.White, 16, 16, 15, 15);
+            g.FillEllipse(brush, 18, 18, 11, 11);
+        }
+        return Icon.FromHandle(bitmap.GetHicon()); // two for the life of the program
     }
 
     private void ShowWindow()

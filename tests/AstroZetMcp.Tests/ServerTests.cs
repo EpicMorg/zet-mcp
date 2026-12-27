@@ -16,7 +16,7 @@ public sealed class ServerTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_dir, "DBase"));
         File.WriteAllText(Path.Combine(_dir, "DBase", "Test.zbs"), "");
         var calls = new List<string>();
-        await using var app = ZetServer.CreateHttp(new ZetFolder(_dir), 0, calls.Add);
+        await using var app = ZetServer.CreateHttp(new ZetFolder(_dir), new ServerOptions { Port = 0 }, calls.Add);
         await app.StartAsync(TestContext.Current.CancellationToken);
         var url = app.Urls.Single() + "/mcp";
         Assert.StartsWith("http://127.0.0.1:", url);
@@ -46,6 +46,67 @@ public sealed class ServerTests : IDisposable
         var result = await client.CallToolAsync("zet_list_databases", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Contains("Test", System.Text.Json.JsonSerializer.Serialize(result));
         Assert.Equal(["zet_list_databases"], calls);
+    }
+
+    [Fact]
+    public async Task AsksForTheTokenAndForApproval()
+    {
+        var cancel = TestContext.Current.CancellationToken;
+        Directory.CreateDirectory(Path.Combine(_dir, "DBase"));
+        var database = Path.Combine(_dir, "DBase", "Test.zbs");
+        File.WriteAllText(database, "");
+        var zet = new ZetFolder(_dir, Path.Combine(_dir, "backups"));
+        Assert.Throws<InvalidOperationException>(() => ZetServer.CreateHttp(zet, new ServerOptions { BindAddress = "0.0.0.0", Port = 0 }));
+
+        var refused = new List<string>();
+        var questions = new List<string>();
+        var answer = false;
+        await using var app = ZetServer.CreateHttp(zet, new ServerOptions { BindAddress = "0.0.0.0", Port = 0, Token = "secret" }, null, refused.Add,
+            new Approval((text, _) => { questions.Add(text); return Task.FromResult(answer); }));
+        await app.StartAsync(cancel);
+        var url = new Uri($"http://127.0.0.1:{new Uri(app.Urls.Single()).Port}/mcp");
+        using var http = new HttpClient();
+        foreach (var header in new[] { null, "Bearer wrong", "Bearer ", "secret" })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = new StringContent("{}") };
+            if (header is not null)
+                request.Headers.TryAddWithoutValidation("Authorization", header);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await http.SendAsync(request, cancel)).StatusCode);
+        }
+        Assert.Equal(4, refused.Count);
+
+        await using var client = await ModelContextProtocol.Client.McpClient.CreateAsync(new ModelContextProtocol.Client.HttpClientTransport(
+            new() { Endpoint = url, AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = "Bearer secret" } }), cancellationToken: cancel);
+        async Task<bool> Add(string name) => (await client.CallToolAsync("zet_add_record", new Dictionary<string, object?>
+        {
+            ["database"] = name, ["name"] = "Тест", ["date"] = "1.02.1990", ["time"] = "10:00", ["offset"] = "+3", ["place"] = "Москва",
+            ["latitude"] = 55.75, ["longitude"] = 37.6, ["sex"] = "male",
+        }, cancellationToken: cancel)).IsError == true;
+        Assert.True(await Add("Missing"));
+        Assert.Empty(questions);
+        Assert.True(await Add("Test"));
+        Assert.Contains("Тест", Assert.Single(questions));
+        Assert.Equal(0, new FileInfo(database).Length);
+        answer = true;
+        Assert.False(await Add("Test"));
+        Assert.Single(zet.Read("Test").Records);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("secret")]
+    public void ClientConfigsHaveTheAddressAndTheToken(string token)
+    {
+        var options = new ServerOptions { Token = token };
+        foreach (var (client, text) in ClientConfigs.All)
+        {
+            var config = text(options);
+            Assert.Contains("http://127.0.0.1:47810/mcp", config);
+            Assert.Equal(token.Length > 0, config.Contains("Bearer secret"));
+            if (config.StartsWith('{'))
+                Assert.NotNull(System.Text.Json.Nodes.JsonNode.Parse(config));
+            Assert.False(string.IsNullOrWhiteSpace(client));
+        }
     }
 
     [Fact]

@@ -36,9 +36,19 @@ Build it (see below) or take a ready `astrozet-mcp.exe`. Start it, connect the r
 
     claude mcp add --transport http zet http://127.0.0.1:47810/mcp
 
-It answers this computer only. Or without the window, started by the client itself; the second path is the folder with `zet.exe`:
+For OpenCode, Codex, Gemini CLI, Cursor, VS Code and Claude Desktop the button "Настройки для ИИ-клиента" copies ready settings.
+
+By default the server answers this computer only. The tab "Настройки" has the network adapter and the port; access from the network needs a token, which the program creates itself. The data is not encrypted on the way: open it only in your home network.
+
+The program asks you before it adds a record. This can be switched off on the tab "Главная"; without the window there is no question.
+
+Or without the window, started by the client itself; the second path is the folder with `zet.exe`:
 
     claude mcp add zet -- C:\Tools\astrozet-mcp.exe "C:\path\to\ZET"
+
+## OpenCode
+
+The tab "OpenCode" sends a message to an assistant working in OpenCode: enter the address of its server and the password, if any, and test the connection. The answer appears in OpenCode itself.
 
 ## Check of ZET
 
@@ -47,6 +57,7 @@ The tab "Проверка ZET" looks at what a running ZET shows to other progra
 ## Good to know
 
 - **Privacy:** whatever the assistant reads, names and birth dates included, goes to the provider of the AI model.
+- Settings, the token and the OpenCode password are kept in `%APPDATA%\EpicMorg\AstroZET-MCP` unencrypted. The log in the same folder holds only the names of the tools called.
 - Add records while ZET is closed: a running ZET may miss the change or write over it.
 - Databases and history are looked for in the ZET folder. If you moved them elsewhere, the server does not see them yet.
 - Charts are tropical and geocentric, computed with the Swiss Ephemeris. ZET's settings (orbs, node, house system, sidereal zodiac) are not read, so results can differ from ZET.

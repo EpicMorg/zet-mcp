@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AstroZetMcp</RootNamespace>
-    <Version>0.4.1</Version>
+    <Version>0.5.0</Version>
     <Authors>EpicMorg</Authors>
     <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
   </PropertyGroup>

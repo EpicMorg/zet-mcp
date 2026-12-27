@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -12,29 +14,43 @@ public static class ZetServer
 {
     public static bool IsZetFolder(string? folder) => !string.IsNullOrWhiteSpace(folder) && File.Exists(Path.Combine(folder, "zet.exe"));
 
-    public static string Url(int port) => $"http://127.0.0.1:{port}/mcp";
-
-    /// <summary>Builds the server for this computer only; the caller starts and stops it.</summary>
+    /// <summary>Builds the server; the caller starts and stops it.</summary>
     /// <param name="called">Gets the name of every tool called, never its arguments: they are personal data.</param>
-    public static WebApplication CreateHttp(ZetFolder folder, int port, Action<string>? called = null)
+    /// <param name="refused">Gets the address of a client whose token was wrong or missing.</param>
+    /// <param name="approval">Asks the user before a change; null = no questions.</param>
+    public static WebApplication CreateHttp(ZetFolder folder, ServerOptions options, Action<string>? called = null, Action<string>? refused = null, Approval? approval = null)
     {
+        if (!options.IsLoopback && options.Token.Length == 0)
+            throw new InvalidOperationException("A token is required when the server is open to the network.");
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
-        builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
+        builder.WebHost.UseUrls($"http://{options.BindAddress}:{options.Port}");
         builder.Services.AddSingleton(folder);
+        if (approval is not null)
+            builder.Services.AddSingleton(approval);
         builder.Services.AddMcpServer().WithHttpTransport().WithTools<ZetTools>().WithRequestFilters(f => f.AddCallToolFilter(next => (context, cancel) =>
         {
             called?.Invoke(context.Params?.Name ?? "?");
             return next(context, cancel);
         }));
         var app = builder.Build();
-        // web pages in the user's browser can reach local ports: they always send Origin, or a foreign Host after DNS rebinding
+        var expected = Encoding.UTF8.GetBytes($"Bearer {options.Token}");
+        // web pages in the user's browser can reach local ports: they always send Origin, or a foreign Host after DNS rebinding;
+        // on the network the token does the work of the Host check
         app.Use((context, next) =>
         {
-            if (!context.Request.Headers.ContainsKey("Origin") && context.Request.Host.Host is ("127.0.0.1" or "localhost"))
-                return next(context);
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return Task.CompletedTask;
+            if (context.Request.Headers.ContainsKey("Origin") || (options.IsLoopback && context.Request.Host.Host is not ("127.0.0.1" or "localhost")))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            }
+            if (options.Token.Length > 0 && !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(context.Request.Headers.Authorization.ToString()), expected))
+            {
+                refused?.Invoke(context.Connection.RemoteIpAddress?.ToString() ?? "?");
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            }
+            return next(context);
         });
         app.MapMcp("/mcp");
         return app;

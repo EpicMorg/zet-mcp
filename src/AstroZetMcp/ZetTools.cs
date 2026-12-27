@@ -5,7 +5,7 @@ using ModelContextProtocol.Server;
 namespace AstroZetMcp;
 
 [McpServerToolType]
-public sealed class ZetTools(ZetFolder zet)
+public sealed class ZetTools(ZetFolder zet, Approval? approval = null)
 {
     public sealed record Row(int Line, string Name, string Date, string Time, string Offset, string Place, string Latitude, string Longitude, string Sex, string Comment);
     public sealed record Page(int Total, IReadOnlyList<Row> Records, IReadOnlyList<int> UnreadableLines);
@@ -35,15 +35,22 @@ public sealed class ZetTools(ZetFolder zet)
         [Description("male, female or event")] string sex, string? comment = null) =>
         Run(() => ZetRecord.Create(name, date, time, offset, place, latitude, longitude, sex, comment).ToString());
 
-    [McpServerTool(Name = "zet_add_record", Destructive = false), Description("Adds a birth or event record to the end of a ZET database; a copy of the file is kept first. Never guess an unknown birth time, time offset or coordinates: ask the user. Best while ZET is closed: a running ZET may not see the change or may write its own version over it.")]
-    public Added AddRecord([Description("Name from zet_list_databases.")] string database, string name, [Description("day.month.year")] string date,
+    [McpServerTool(Name = "zet_add_record", Destructive = false), Description("Adds a birth or event record to the end of a ZET database; a copy of the file is kept first. Never guess an unknown birth time, time offset or coordinates: ask the user. The user may be asked to approve it in the AstroZET MCP window, so the call can take a while. Best while ZET is closed: a running ZET may not see the change or may write its own version over it.")]
+    public async Task<Added> AddRecord([Description("Name from zet_list_databases.")] string database, string name, [Description("day.month.year")] string date,
         [Description("Local time, hours:minutes[:seconds].")] string time, [Description("Local time minus GMT on that date, summer time included: +3, -4:30.")] string offset,
         string place, [Description("Degrees, north positive.")] double latitude, [Description("Degrees, east positive.")] double longitude,
-        [Description("male, female or event")] string sex, string? comment = null) => Run(() =>
+        [Description("male, female or event")] string sex, string? comment = null, CancellationToken cancel = default)
     {
-        var record = ZetRecord.Create(name, date, time, offset, place, latitude, longitude, sex, comment);
-        return new Added(database, record.ToString(), zet.Append(database, record), "If ZET is open, reopen it to see the record.");
-    });
+        var record = Run(() =>
+        {
+            zet.Read(database); // a wrong name fails before the user is asked
+            return ZetRecord.Create(name, date, time, offset, place, latitude, longitude, sex, comment);
+        });
+        if (approval is not null && !await approval.Ask($"{database}\n{record}", cancel))
+            throw new McpException("The user refused this record. Do not try again unless they ask.");
+        cancel.ThrowIfCancellationRequested();
+        return Run(() => new Added(database, record.ToString(), zet.Append(database, record), "If ZET is open, reopen it to see the record."));
+    }
 
     public sealed record RecordChart(string Name, string Date, string Time, string Offset, string Place, Chart Chart);
     public sealed record HistoryRow(int Line, string Saved, string Types, string Configuration, ZetRecord First, ZetRecord? Second);
